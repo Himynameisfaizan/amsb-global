@@ -1,5 +1,5 @@
 <?php
-/** Global header: DB connect, helpers, Auto SEO + Schema + Canonical engine - AMSB GLOBAL */
+/** Global header: DB connect, helpers, Auto SEO + Schema + Canonical + Centered Logo Navbar - AMSB GLOBAL */
 if (session_status() === PHP_SESSION_NONE) session_start();
 include_once __DIR__ . '/../config/connect.php';
 if (is_file(__DIR__ . '/../config/site.php')) {
@@ -17,11 +17,11 @@ $brand = [
     'phone'    => '8200778206',
     'email'    => 'amsbglobal@gmail.com',
     'hours'    => 'Mon - Sat: 9:00 AM - 8:00 PM IST',
-    'licences' => ['100% Pure Spices', 'GST Registered', 'Pan-India Supply'],
+    'licences' => ['100% Pure Spices', 'GST & E-Way Billing', 'Pan-India Trade'],
     'wa_msg'   => 'Hello Mahir Bhai (AMSB GLOBAL), I want to enquire about wholesale Red Chilli Powder and Turmeric Powder rates.'
 ];
 
-// ---- Auto Base Path & Base URL (XAMPP Localhost & Live Hostinger dono par automatic) ----
+// ---- Auto Base Path & Base URL (Localhost XAMPP & Live Hostinger dono par automatic) ----
 $doc_root  = rtrim(str_replace('\\', '/', (string)(realpath($_SERVER['DOCUMENT_ROOT'] ?? '') ?: ($_SERVER['DOCUMENT_ROOT'] ?? ''))), '/');
 $proj_root = rtrim(str_replace('\\', '/', (string)realpath(dirname(__DIR__))), '/');
 $base_path = '/';
@@ -61,8 +61,16 @@ if (!function_exists('e')) {
 }
 if (!function_exists('txt')) {
     function txt($s, $n = 0) {
-        $s = trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags((string)$s))));
-        return $n ? mb_strimwidth($s, 0, $n, '...') : $s;
+        $s = trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags((string)$s), ENT_QUOTES, 'UTF-8')));
+        if ($n && mb_strlen($s) > $n) {
+            $cut = mb_substr($s, 0, $n);
+            $sp  = mb_strrpos($cut, ' ');
+            if ($sp !== false && $sp > ($n * 0.6)) {
+                $cut = mb_substr($cut, 0, $sp);
+            }
+            return rtrim($cut, " \t\n\r\0\x0B.,;:-(") . '...';
+        }
+        return $s;
     }
 }
 if (!function_exists('un')) {
@@ -92,31 +100,17 @@ if (!function_exists('img')) {
         $b = basename($c);
         $root = dirname(__DIR__) . '/';
 
-        // Singular aur plural dono folder names auto-check honge
+        // Singular aur plural dono folders auto-detect honge (category/categories, product/products, etc.)
         $dirs = [$d];
         $pair = [
-            'categories' => 'category',
-            'category'   => 'categories',
-            'products'   => 'product',
-            'product'    => 'products',
-            'blogs'      => 'blog',
-            'blog'       => 'blogs',
-            'banners'    => 'banner',
-            'banner'     => 'banners',
+            'categories' => 'category', 'category' => 'categories',
+            'products'   => 'product',  'product'  => 'products',
+            'blogs'      => 'blog',     'blog'     => 'blogs',
+            'banners'    => 'banner',   'banner'   => 'banners',
         ];
-        if (isset($pair[$d])) {
-            $dirs[] = $pair[$d];
-        }
+        if (isset($pair[$d])) $dirs[] = $pair[$d];
 
-        $paths = [
-            $c,
-            "admin/$c",
-            "uploads/$b",
-            "admin/uploads/$b",
-            "assets/images/$b",
-            "admin/assets/img/uploads/$b",
-        ];
-
+        $paths = [$c, "admin/$c", "uploads/$b", "admin/uploads/$b", "assets/images/$b", "admin/assets/img/uploads/$b"];
         foreach ($dirs as $dir) {
             $paths[] = "uploads/$dir/$b";
             $paths[] = "admin/uploads/$dir/$b";
@@ -124,17 +118,14 @@ if (!function_exists('img')) {
             $paths[] = "admin/assets/img/uploads/$dir/$b";
             $paths[] = "admin/assets/uploads/$dir/$b";
         }
-
         foreach (array_unique($paths) as $p) {
-            if (is_file($root . $p)) {
-                return $base_path . $p;
-            }
+            if (is_file($root . $p)) return $base_path . $p;
         }
         return $fb;
     }
 }
 if (!function_exists('mark')) {
-    function mark($w = 42) {
+    function mark($w = 46) {
         return '<svg viewBox="0 0 52 52" width="' . $w . '" height="' . $w . '" aria-hidden="true">
             <rect x="2" y="2" width="48" height="48" rx="12" fill="#081225" stroke="#C89B3C" stroke-width="2"/>
             <path d="M15 36C15 23 23 14 38 13C37 27 29 36 17 37C16 37 15.5 36.5 15 36Z" fill="#C89B3C"/>
@@ -147,11 +138,8 @@ if (!function_exists('mark')) {
 // ---- Contact settings ----
 $db_ct = q("SELECT email, phone, wp_number, working_hours, address, facebook, instagram, twitter, linkdin FROM contacts LIMIT 1")[0] ?? [];
 $ct = array_merge([
-    'email' => $brand['email'],
-    'phone' => $brand['phone'],
-    'wp_number' => $brand['phone'],
-    'working_hours' => $brand['hours'],
-    'address' => $brand['address'],
+    'email' => $brand['email'], 'phone' => $brand['phone'], 'wp_number' => $brand['phone'],
+    'working_hours' => $brand['hours'], 'address' => $brand['address'],
     'facebook' => '', 'instagram' => '', 'twitter' => '', 'linkdin' => ''
 ], array_filter($db_ct));
 
@@ -175,18 +163,17 @@ foreach (q("SELECT cate_id, categories AS category_name, slug_url AS slug FROM c
     $nav_cats[$c['slug']] = ['name' => $c['category_name'], 'subs' => $subs];
 }
 
-// ---- Clean Canonical URL Engine (Auto for Every Page) ----
+// ---- Clean Canonical URL Engine ----
 if (!isset($canonical_url)) {
     $clean_uri = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
     $clean_uri = preg_replace('#/index\.php$#i', '/', $clean_uri);
     $canonical_url = $scheme . $host . $clean_uri;
 }
 
-// ---- Auto Meta & Schema Engine (Priority: 1. Dynamic Page Vars -> 2. DB meta/page_schemas -> 3. Page $page_meta -> 4. Global Default) ----
+// ---- Auto Meta & Schema Engine ----
 $current_page_name = basename($_SERVER['PHP_SELF']);
 $db_meta   = [];
 $db_schema = '';
-
 if ($ok) {
     $pg        = $conn->real_escape_string($current_page_name);
     $db_meta   = q("SELECT meta_title, meta_desc, meta_key FROM meta WHERE page_url='$pg' LIMIT 1")[0] ?? [];
@@ -206,7 +193,6 @@ $meta_title = !empty($meta_title) ? $meta_title : (($db_meta['meta_title'] ?? ''
 $meta_desc  = !empty($meta_desc)  ? $meta_desc  : (($db_meta['meta_desc'] ?? '')  ?: $fb_desc);
 $meta_key   = !empty($meta_key)   ? $meta_key   : (($db_meta['meta_key'] ?? '')   ?: $fb_key);
 
-// Global Organization JSON-LD fallback if neither DB nor page provides schema
 $default_org_schema = '<script type="application/ld+json">' . json_encode([
     '@context'  => 'https://schema.org',
     '@type'     => 'WholesaleStore',
@@ -252,16 +238,14 @@ $schema = !empty($schema) ? $schema : ($db_schema ?: ($fb_schema ?: $default_org
     <?php if (!empty($schema)) echo "\n    " . $schema . "\n"; ?>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
     <link rel="stylesheet" href="<?= e(asset('assets/style/style.css')) ?>">
-    <link rel="stylesheet" href="<?= e(asset('assets/style/style.css')) ?>">
-    <link rel="stylesheet" href="<?= e(asset('assets/style/about.css')) ?>">
-    <link rel="stylesheet" href="<?= e(asset('assets/style/product.css')) ?>">
-    <link rel="stylesheet" href="<?= e(asset('assets/style/blogs.css')) ?>">
-    <link rel="stylesheet" href="<?= e(asset('assets/style/contact.css')) ?>">
-    <link rel="stylesheet" href="<?= e(asset('assets/style/custom.css')) ?>">
-    <link rel="stylesheet" href="<?= e(asset('assets/style/policy.css')) ?>">
+    <?php foreach (['assets/style/about.css', 'assets/style/product.css', 'assets/style/blogs.css', 'assets/style/contact.css', 'assets/style/custom.css', 'assets/style/policy.css'] as $opt_css): ?>
+    <?php if (is_file(dirname(__DIR__) . '/' . $opt_css)): ?>
+    <link rel="stylesheet" href="<?= e(asset($opt_css)) ?>">
+    <?php endif; ?>
+    <?php endforeach; ?>
     <?php foreach (($extra_css ?? []) as $css): ?>
     <link rel="stylesheet" href="<?= e(asset($css)) ?>">
     <?php endforeach; ?>
@@ -270,23 +254,30 @@ $schema = !empty($schema) ? $schema : ($db_schema ?: ($fb_schema ?: $default_org
 <body>
     <a class="skip" href="#main">Skip to content</a>
 
-    <div class="topbar">
-        <div class="wrap">
-            <div class="tl">
-                <span class="tb-badge"><i class="fa-solid fa-handshake"></i> B2B Spice Trade</span>
-                <a href="mailto:<?= e($mail) ?>"><i class="fa-regular fa-envelope"></i> <?= e($mail) ?></a>
-                <a href="tel:+<?= e($tel) ?>"><i class="fa-solid fa-phone"></i> <?= e($disp_phone) ?> (<?= e($brand['founder']) ?>)</a>
-            </div>
-            <div class="tr-info">
-                <span><i class="fa-solid fa-location-dot"></i> <?= e($brand['address']) ?></span>
-            </div>
-        </div>
-    </div>
+    <!-- Centered Logo Deep Navy Header -->
+    <header class="site-header apex-header" id="top">
+        <div class="wrap nav-center-wrap">
 
-    <header class="site-header" id="top">
-        <div class="wrap nav-wrap">
-            <a class="brand" href="<?= e(url()) ?>">
-                <?= $logo ? '<img src="' . e($logo) . '" alt="' . e($brand['name']) . '">' : mark(42) ?>
+            <!-- Left Navigation Links -->
+            <nav class="nav-side nav-left" aria-label="Primary Left">
+                <ul>
+                    <li class="has-dropdown">
+                        <a href="<?= e(url('products/')) ?>">PRODUCTS <i class="fa-solid fa-chevron-down dd-icon"></i></a>
+                        <ul class="dropdown-menu">
+                            <li><a href="<?= e(url('products/')) ?>" class="all">All Wholesale Spices</a></li>
+                            <?php foreach ($nav_cats as $slug => $cd): ?>
+                            <li><a href="<?= e(url('category/' . urlencode($slug) . '/')) ?>"><?= e($cd['name']) ?></a></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </li>
+                    <li><a href="<?= e(url('about/')) ?>">ABOUT US</a></li>
+                    <li><a href="<?= e(url('#grade-chart')) ?>">GRADE CHART</a></li>
+                </ul>
+            </nav>
+
+            <!-- Center Brand Logo -->
+            <a class="brand center-brand" href="<?= e(url()) ?>">
+                <?= $logo ? '<img src="' . e($logo) . '" alt="' . e($brand['name']) . '">' : mark(48) ?>
                 <?php if (!$logo): ?>
                 <span>
                     <b><?= e($brand['name']) ?></b>
@@ -294,29 +285,62 @@ $schema = !empty($schema) ? $schema : ($db_schema ?: ($fb_schema ?: $default_org
                 </span>
                 <?php endif; ?>
             </a>
-            <button class="tg" aria-label="Menu" aria-expanded="false" aria-controls="nav"><i></i></button>
-            <nav id="nav">
+
+            <!-- Right Navigation Links + Bordered CTA -->
+            <nav class="nav-side nav-right" aria-label="Primary Right">
                 <ul>
-                    <li><a href="<?= e(url()) ?>">Home</a></li>
-                    <li><a href="<?= e(url('about/')) ?>">About Us</a></li>
-                    <li class="has-dropdown">
-                        <a href="<?= e(url('products/')) ?>">Our Spices <i class="fa-solid fa-chevron-down dd-icon"></i></a>
-                        <ul class="dropdown-menu">
-                            <li><a href="<?= e(url('products/')) ?>" class="all">View Complete Catalogue</a></li>
+                    <li><a href="<?= e(url('blog/')) ?>">BLOGS</a></li>
+                    <li><a href="<?= e(url('location/')) ?>">LOCATIONS</a></li>
+                    <li><a href="<?= e(url('contact/')) ?>">CONTACT</a></li>
+                </ul>
+                <a href="<?= e(url('contact/')) ?>" class="btn-outline-hdr">BULK QUOTE</a>
+            </nav>
+
+            <!-- Dedicated Mobile Hamburger Button -->
+            <button type="button" class="ax-mob-btn" id="mobToggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobNav">
+                <i class="fa-solid fa-bars" aria-hidden="true"></i>
+            </button>
+        </div>
+
+        <!-- Mobile Slide-Down Drawer Menu -->
+        <div class="mob-nav" id="mobNav" aria-hidden="true">
+            <div class="mob-nav-inner">
+                <ul class="mob-menu-list">
+                    <li><a href="<?= e(url()) ?>"><i class="fa-solid fa-house"></i> Home</a></li>
+                    <li><a href="<?= e(url('about/')) ?>"><i class="fa-solid fa-building"></i> About Us</a></li>
+                    <li class="mob-acc">
+                        <div class="mob-acc-row">
+                            <a href="<?= e(url('products/')) ?>"><i class="fa-solid fa-cubes"></i> All Products</a>
+                            <?php if (!empty($nav_cats)): ?>
+                            <button type="button" class="mob-sub-toggle" id="mobProdToggle" aria-label="Toggle spice categories" aria-expanded="false">
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </button>
+                            <?php endif; ?>
+                        </div>
+                        <?php if (!empty($nav_cats)): ?>
+                        <ul class="mob-sub-list" id="mobProdList">
                             <?php foreach ($nav_cats as $slug => $cd): ?>
-                            <li class="<?= $cd['subs'] ? 'has-sub-dropdown' : '' ?>">
-                                <a href="<?= e(url('category/' . urlencode($slug) . '/')) ?>"><?= e($cd['name']) ?></a>
-                            </li>
+                            <li><a href="<?= e(url('category/' . urlencode($slug) . '/')) ?>"><?= e($cd['name']) ?></a></li>
                             <?php endforeach; ?>
                         </ul>
+                        <?php endif; ?>
                     </li>
-                    <li><a href="<?= e(url('blog/')) ?>">Blogs</a></li>
-                    <li><a href="<?= e(url('contact/')) ?>">Contact</a></li>
+                    <li><a href="<?= e(url('#grade-chart')) ?>"><i class="fa-solid fa-table-list"></i> Grade Chart</a></li>
+                    <li><a href="<?= e(url('blog/')) ?>"><i class="fa-regular fa-newspaper"></i> Blogs</a></li>
+                    <li><a href="<?= e(url('location/')) ?>"><i class="fa-solid fa-location-dot"></i> Locations</a></li>
+                    <li><a href="<?= e(url('contact/')) ?>"><i class="fa-solid fa-phone"></i> Contact Us</a></li>
                 </ul>
-                <div class="nav-actions">
-                    <a href="https://wa.me/<?= e($wa) ?>?text=<?= rawurlencode($brand['wa_msg']) ?>" target="_blank" rel="noopener" class="btn wa-btn"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
-                    <a href="<?= e(url('contact/')) ?>" class="btn">Bulk Quote</a>
+
+                <div class="mob-desk-info">
+                    <a href="tel:+<?= e($tel) ?>"><i class="fa-solid fa-phone-volume"></i> <?= e($disp_phone) ?> (<?= e($brand['founder']) ?>)</a>
+                    <a href="mailto:<?= e($mail) ?>"><i class="fa-regular fa-envelope"></i> <?= e($mail) ?></a>
                 </div>
-            </nav>
+
+                <div class="mob-actions">
+                    <a href="<?= e(url('contact/')) ?>" class="btn">Bulk Quote</a>
+                    <a href="https://wa.me/<?= e($wa) ?>?text=<?= rawurlencode($brand['wa_msg']) ?>" target="_blank" rel="noopener" class="btn wa-btn"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
+                </div>
+            </div>
         </div>
     </header>
+    <div class="mob-backdrop" id="mobBackdrop" aria-hidden="true"></div>

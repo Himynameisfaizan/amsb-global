@@ -1,5 +1,5 @@
 <?php
-include_once 'includes/header1.php';
+include_once 'includes/header.php';
 
 // ---- 1. Dynamic Banners (Hero Slider) ----
 $banners = q("SELECT id, banner_path, title, description, link_url FROM banners WHERE status = 1 ORDER BY display_order ASC, id DESC LIMIT 5");
@@ -51,7 +51,7 @@ foreach (q("SELECT p.id, p.pro_name, p.short_desc, p.description, p.pro_img, p.s
     $n = txt($r['pro_name'] ?? '');
     if ($n === '') continue;
     $raw_im = preg_split('/[,|;"]+/', trim(stripslashes((string)($r['pro_img'] ?? '')), '[]" '))[0] ?? '';
-    $short  = txt($r['short_desc'] ?? '', 105) ?: txt($r['description'] ?? '', 105) ?: '100% pure wholesale spice grade packed in moisture-safe 5 to 50 kg lined bags.';
+    $short  = txt($r['short_desc'] ?? '', 120) ?: txt($r['description'] ?? '', 120) ?: '100% pure wholesale spice grade packed in moisture-safe 5 to 50 kg lined bags.';
     $prods[] = [
         'name'  => $n,
         'short' => $short,
@@ -75,6 +75,115 @@ foreach (q("SELECT categories, slug_url, image FROM categories WHERE status = 1 
         'img'  => img($c['image'] ?? '', 'categories', un($cat_fb[$i % 4], 800))
     ];
 }
+
+// ---- 5. Grade Chart Data (Desktop Full Table + Mobile Clean Tabbed Spec Cards) ----
+$grade_groups = [
+    'chilli' => [
+        'label' => 'Red Chilli Powder',
+        'sub'   => 'Lal Mirch',
+        'tab'   => 'Red Chilli',
+        'rows'  => [
+            [
+                'grade'    => 'Teja (S17) High-Heat',
+                'hsn'      => '09042211',
+                'metric_l' => 'ASTA Colour',
+                'metric_v' => '45 – 65 ASTA',
+                'shade_l'  => 'Heat Level',
+                'shade_v'  => '75K – 95K+ SHU',
+                'mesh'     => '60 – 80 Mesh',
+                'moisture' => 'Max 10%',
+                'packing'  => '10 / 25 / 50 KG',
+                'moq'      => '200 – 500 KG'
+            ],
+            [
+                'grade'    => 'Sannam (S4) Commercial',
+                'hsn'      => '09042211',
+                'metric_l' => 'ASTA Colour',
+                'metric_v' => '60 – 100 ASTA',
+                'shade_l'  => 'Heat Level',
+                'shade_v'  => '20K – 45K SHU',
+                'mesh'     => '40 – 80 Mesh',
+                'moisture' => 'Max 10%',
+                'packing'  => '5 / 10 / 25 / 50 KG',
+                'moq'      => '200 – 500 KG'
+            ],
+            [
+                'grade'    => 'Kashmiri / Byadgi Colour',
+                'hsn'      => '09042211',
+                'metric_l' => 'ASTA Colour',
+                'metric_v' => '120 – 160+ ASTA',
+                'shade_l'  => 'Heat Level',
+                'shade_v'  => 'Below 15K SHU',
+                'mesh'     => '60 Mesh',
+                'moisture' => 'Max 10.5%',
+                'packing'  => '5 / 10 / 25 KG',
+                'moq'      => '200 – 500 KG'
+            ],
+        ]
+    ],
+    'turmeric' => [
+        'label' => 'Turmeric Powder',
+        'sub'   => 'Haldi',
+        'tab'   => 'Turmeric',
+        'rows'  => [
+            [
+                'grade'    => 'High-Curcumin Grade',
+                'hsn'      => '09103030',
+                'metric_l' => 'Curcumin',
+                'metric_v' => '3.5% – 5.5%+',
+                'shade_l'  => 'Natural Shade',
+                'shade_v'  => 'Deep Golden',
+                'mesh'     => '60 – 100 Mesh',
+                'moisture' => 'Max 9.5%',
+                'packing'  => '5 / 10 / 25 / 50 KG',
+                'moq'      => '200 – 500 KG'
+            ],
+            [
+                'grade'    => 'Salem / Erode Golden',
+                'hsn'      => '09103030',
+                'metric_l' => 'Curcumin',
+                'metric_v' => '2.5% – 3.5%',
+                'shade_l'  => 'Natural Shade',
+                'shade_v'  => 'Bright Yellow',
+                'mesh'     => '60 – 80 Mesh',
+                'moisture' => 'Max 10%',
+                'packing'  => '5 / 10 / 25 / 50 KG',
+                'moq'      => '200 – 500 KG'
+            ],
+        ]
+    ],
+    'dispatch' => [
+        'label' => 'Pan-India Dispatch',
+        'sub'   => 'From Wankaner',
+        'tab'   => 'Dispatch',
+        'rows'  => [
+            [
+                'grade'    => 'Part Truck Load (PTL)',
+                'hsn'      => 'GST + E-Way',
+                'metric_l' => 'Delivery Time',
+                'metric_v' => 'GJ: 1–2d | India: 3–5d',
+                'shade_l'  => 'Mode',
+                'shade_v'  => 'Daily Road Transport',
+                'mesh'     => 'All India Mandis',
+                'moisture' => 'Inner-Lined Bags',
+                'packing'  => '200 KG – 5 MT',
+                'moq'      => 'Courier Sample Ready'
+            ],
+            [
+                'grade'    => 'Full Truck Load (FTL)',
+                'hsn'      => 'GST + E-Way',
+                'metric_l' => 'Verification',
+                'metric_v' => 'Weighbridge + Video',
+                'shade_l'  => 'Mode',
+                'shade_v'  => 'Direct Factory Loading',
+                'mesh'     => 'All India Mandis',
+                'moisture' => 'Custom / Neutral',
+                'packing'  => '10 MT – 25 MT',
+                'moq'      => 'Monthly Rate Lock'
+            ],
+        ]
+    ]
+];
 ?>
 
 <main id="main" class="home-apex">
@@ -89,7 +198,7 @@ foreach (q("SELECT categories, slug_url, image FROM categories WHERE status = 1 
                 <?php if ($sl['title'] !== ''): ?>
                 <div class="wrap ax-slide-inner">
                     <div class="ax-hero-box">
-                        <span class="ax-eyebrow"><i class="fa-solid fa-certificate"></i> Wankaner, Morbi (Gujarat) • B2B Spice Trade</span>
+                        <span class="ax-eyebrow"><i class="fa-solid fa-certificate"></i> Wankaner, Morbi (Gujarat) &bull; B2B Spice Trade</span>
                         <?php if ($idx === 0): ?>
                         <h1><?= e($sl['title']) ?></h1>
                         <?php else: ?>
@@ -115,12 +224,19 @@ foreach (q("SELECT categories, slug_url, image FROM categories WHERE status = 1 
             <?php endforeach; ?>
 
             <?php if (count($slides) > 1): ?>
-            <button type="button" class="ax-arrow ax-prev" id="heroPrev" aria-label="Previous slide"><i class="fa-solid fa-chevron-left"></i></button>
-            <button type="button" class="ax-arrow ax-next" id="heroNext" aria-label="Next slide"><i class="fa-solid fa-chevron-right"></i></button>
+            <div class="ax-slider-controls">
+                <button type="button" class="ax-arrow ax-prev" id="heroPrev" aria-label="Previous slide"><i class="fa-solid fa-chevron-left"></i></button>
+                <div class="ax-dots" id="heroDots" aria-label="Slide indicators">
+                    <?php foreach ($slides as $idx => $_): ?>
+                    <button type="button" class="ax-dot <?= $idx === 0 ? 'active' : '' ?>" data-slide="<?= $idx ?>" aria-label="Go to slide <?= $idx + 1 ?>"></button>
+                    <?php endforeach; ?>
+                </div>
+                <button type="button" class="ax-arrow ax-next" id="heroNext" aria-label="Next slide"><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
             <?php endif; ?>
         </div>
 
-        <!-- Bottom Spice Ticker Strip (Matching Reference Bottom Bar) -->
+        <!-- Bottom Spice Ticker Strip -->
         <div class="ax-hero-strip">
             <div class="wrap ax-strip-row">
                 <a href="<?= e(url('category/red-chilli-powder/')) ?>"><i class="fa-solid fa-pepper-hot"></i> RED CHILLI POWDER</a>
@@ -251,16 +367,18 @@ foreach (q("SELECT categories, slug_url, image FROM categories WHERE status = 1 
         </div>
     </section>
 
-    <!-- 6. WHOLESALE SPICE GRADE & PAN-INDIA TRADE MATRIX (Reference Chart Style in AMSB Gold/Cyan Theme) -->
+    <!-- 6. WHOLESALE SPICE GRADE & PAN-INDIA TRADE MATRIX (Desktop Table + Mobile Tabbed Spec Cards) -->
     <section class="ax-sec ax-chart-sec" id="grade-chart">
         <div class="wrap">
             <div class="ax-chart-box">
                 <div class="ax-chart-head">
+                    <span class="ax-chart-pill">Commercial Specifications</span>
                     <h2>AMSB GLOBAL Wholesale Trade &amp; Spice Specification Chart</h2>
                     <p>Transparent commercial parameters, HSN billing codes, bulk bag options &amp; dispatch timelines from Wankaner, Morbi (Gujarat)</p>
                 </div>
 
-                <div class="ax-table-scroll">
+                <!-- DESKTOP TABLE VIEW (> 768px) -->
+                <div class="ax-table-scroll ax-desktop-chart">
                     <table class="ax-table">
                         <thead>
                             <tr>
@@ -276,80 +394,73 @@ foreach (q("SELECT categories, slug_url, image FROM categories WHERE status = 1 
                             </tr>
                         </thead>
                         <tbody>
-                            <tr>
-                                <td class="ax-tgroup" rowspan="3">Red Chilli Powder<br><small>(Lal Mirch)</small></td>
-                                <td><strong>Teja (S17) High-Heat</strong></td>
-                                <td>09042211</td>
-                                <td>45 – 65 ASTA</td>
-                                <td>75K – 95K+ SHU</td>
-                                <td>60 – 80 Mesh</td>
-                                <td>Max 10%</td>
-                                <td>10 / 25 / 50 KG</td>
-                                <td>200 – 500 KG</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Sannam (S4) Commercial</strong></td>
-                                <td>09042211</td>
-                                <td>60 – 100 ASTA</td>
-                                <td>20K – 45K SHU</td>
-                                <td>40 – 80 Mesh</td>
-                                <td>Max 10%</td>
-                                <td>5 / 10 / 25 / 50 KG</td>
-                                <td>200 – 500 KG</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Kashmiri / Byadgi Colour</strong></td>
-                                <td>09042211</td>
-                                <td>120 – 160+ ASTA</td>
-                                <td>Below 15K SHU</td>
-                                <td>60 Mesh</td>
-                                <td>Max 10.5%</td>
-                                <td>5 / 10 / 25 KG</td>
-                                <td>200 – 500 KG</td>
-                            </tr>
-                            <tr>
-                                <td class="ax-tgroup" rowspan="2">Turmeric Powder<br><small>(Haldi)</small></td>
-                                <td><strong>High-Curcumin Grade</strong></td>
-                                <td>09103030</td>
-                                <td>3.5% – 5.5%+</td>
-                                <td>Deep Golden</td>
-                                <td>60 – 100 Mesh</td>
-                                <td>Max 9.5%</td>
-                                <td>5 / 10 / 25 / 50 KG</td>
-                                <td>200 – 500 KG</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Salem / Erode Golden</strong></td>
-                                <td>09103030</td>
-                                <td>2.5% – 3.5%</td>
-                                <td>Bright Yellow</td>
-                                <td>60 – 80 Mesh</td>
-                                <td>Max 10%</td>
-                                <td>5 / 10 / 25 / 50 KG</td>
-                                <td>200 – 500 KG</td>
-                            </tr>
-                            <tr>
-                                <td class="ax-tgroup" rowspan="2">Pan-India Dispatch<br><small>(From Wankaner)</small></td>
-                                <td><strong>Part Truck Load (PTL)</strong></td>
-                                <td>GST + E-Way</td>
-                                <td colspan="2">Gujarat: 1–2 Days | Metro &amp; Interstate: 3–5 Days</td>
-                                <td>Daily Transport</td>
-                                <td>Inner-Lined</td>
-                                <td>200 KG – 5 MT</td>
-                                <td>Courier Sample Ready</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Full Truck Load (FTL)</strong></td>
-                                <td>GST + E-Way</td>
-                                <td colspan="2">Direct Factory Loading + Weighbridge Slip + Video Check</td>
-                                <td>All India Mandis</td>
-                                <td>Custom / Neutral</td>
-                                <td>10 MT – 25 MT</td>
-                                <td>Monthly Rate Lock</td>
-                            </tr>
+                            <?php foreach ($grade_groups as $gkey => $grp): ?>
+                                <?php foreach ($grp['rows'] as $ridx => $row): ?>
+                                <tr>
+                                    <?php if ($ridx === 0): ?>
+                                    <td class="ax-tgroup" rowspan="<?= count($grp['rows']) ?>">
+                                        <?= e($grp['label']) ?><br><small>(<?= e($grp['sub']) ?>)</small>
+                                    </td>
+                                    <?php endif; ?>
+                                    <td><strong><?= e($row['grade']) ?></strong></td>
+                                    <td><?= e($row['hsn']) ?></td>
+                                    <td><?= e($row['metric_v']) ?></td>
+                                    <td><?= e($row['shade_v']) ?></td>
+                                    <td><?= e($row['mesh']) ?></td>
+                                    <td><?= e($row['moisture']) ?></td>
+                                    <td><?= e($row['packing']) ?></td>
+                                    <td><?= e($row['moq']) ?></td>
+                                </tr>
+                                <?php endforeach; ?>
+                            <?php endforeach; ?>
                         </tbody>
                     </table>
                 </div>
+
+                <!-- MOBILE TABBED SPEC CARDS VIEW (<= 768px — Zero Cut-off, 100% Readable) -->
+                <div class="ax-mobile-chart" id="mobileGradeChart">
+                    <div class="ax-mc-tabs" role="tablist" aria-label="Select Spice Specification Category">
+                        <?php $firstTab = true; foreach ($grade_groups as $gkey => $grp): ?>
+                        <button type="button"
+                                class="ax-mc-tab <?= $firstTab ? 'active' : '' ?>"
+                                role="tab"
+                                aria-selected="<?= $firstTab ? 'true' : 'false' ?>"
+                                data-target="mc-panel-<?= e($gkey) ?>">
+                            <?= e($grp['tab']) ?>
+                        </button>
+                        <?php $firstTab = false; endforeach; ?>
+                    </div>
+
+                    <?php $firstPanel = true; foreach ($grade_groups as $gkey => $grp): ?>
+                    <div class="ax-mc-panel <?= $firstPanel ? 'active' : '' ?>" id="mc-panel-<?= e($gkey) ?>" role="tabpanel">
+                        <?php foreach ($grp['rows'] as $row): ?>
+                        <div class="ax-mc-card">
+                            <div class="ax-mc-head">
+                                <div>
+                                    <small><?= e($grp['label']) ?></small>
+                                    <h3><?= e($row['grade']) ?></h3>
+                                </div>
+                                <span class="ax-mc-hsn"><?= e($row['hsn']) ?></span>
+                            </div>
+                            <div class="ax-mc-specs">
+                                <div class="ax-mc-kv"><span><?= e($row['metric_l']) ?></span><strong><?= e($row['metric_v']) ?></strong></div>
+                                <div class="ax-mc-kv"><span><?= e($row['shade_l']) ?></span><strong><?= e($row['shade_v']) ?></strong></div>
+                                <div class="ax-mc-kv"><span>Mesh / Route</span><strong><?= e($row['mesh']) ?></strong></div>
+                                <div class="ax-mc-kv"><span>Moisture / Pack</span><strong><?= e($row['moisture']) ?></strong></div>
+                                <div class="ax-mc-kv"><span>Bulk Packing</span><strong><?= e($row['packing']) ?></strong></div>
+                                <div class="ax-mc-kv"><span>Trial MOQ</span><strong><?= e($row['moq']) ?></strong></div>
+                            </div>
+                            <div class="ax-mc-foot">
+                                <a href="https://wa.me/<?= e($wa) ?>?text=<?= rawurlencode('Hello Mahir Bhai (AMSB GLOBAL), please share today’s wholesale rate for ' . $row['grade'] . '.') ?>" target="_blank" rel="noopener" class="ax-mc-wa">
+                                    <i class="fa-brands fa-whatsapp"></i> Get Rate for This Grade
+                                </a>
+                            </div>
+                        </div>
+                        <?php endforeach; ?>
+                    </div>
+                    <?php $firstPanel = false; endforeach; ?>
+                </div>
+
             </div>
         </div>
     </section>
@@ -358,7 +469,7 @@ foreach (q("SELECT categories, slug_url, image FROM categories WHERE status = 1 
     <section class="ax-cta-strip">
         <div class="wrap ax-cta-flex">
             <div>
-                <span class="ax-cta-tag">Direct Mill Rates • Zero Middlemen</span>
+                <span class="ax-cta-tag">Direct Mill Rates &bull; Zero Middlemen</span>
                 <h2>Need Today’s Wholesale Rate or Courier Sample?</h2>
                 <p>Call or WhatsApp <strong><?= e($brand['founder']) ?> (<?= e($disp_phone) ?>)</strong> directly at our Wankaner, Morbi trade desk.</p>
             </div>
@@ -373,8 +484,10 @@ foreach (q("SELECT categories, slug_url, image FROM categories WHERE status = 1 
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    // 1. Hero Banner Slider
-    const slides = document.querySelectorAll('#heroSlider .ax-slide');
+    // 1. Hero Banner Slider + Dot Indicators + Touch Swipe
+    const slider  = document.getElementById('heroSlider');
+    const slides  = document.querySelectorAll('#heroSlider .ax-slide');
+    const dots    = document.querySelectorAll('#heroDots .ax-dot');
     const prevBtn = document.getElementById('heroPrev');
     const nextBtn = document.getElementById('heroNext');
     let cur = 0, timer;
@@ -382,26 +495,47 @@ document.addEventListener('DOMContentLoaded', function () {
     function showSlide(n) {
         if (!slides.length) return;
         slides[cur].classList.remove('active');
+        if (dots[cur]) dots[cur].classList.remove('active');
         cur = (n + slides.length) % slides.length;
         slides[cur].classList.add('active');
+        if (dots[cur]) dots[cur].classList.add('active');
     }
-    function startAuto() {
+    function restartAuto() {
+        clearInterval(timer);
         if (slides.length > 1) timer = setInterval(() => showSlide(cur + 1), 5500);
     }
-    if (prevBtn) prevBtn.addEventListener('click', () => { clearInterval(timer); showSlide(cur - 1); startAuto(); });
-    if (nextBtn) nextBtn.addEventListener('click', () => { clearInterval(timer); showSlide(cur + 1); startAuto(); });
-    startAuto();
+    if (prevBtn) prevBtn.addEventListener('click', () => { showSlide(cur - 1); restartAuto(); });
+    if (nextBtn) nextBtn.addEventListener('click', () => { showSlide(cur + 1); restartAuto(); });
+    dots.forEach(d => d.addEventListener('click', () => { showSlide(Number(d.dataset.slide || 0)); restartAuto(); }));
 
-    // 2. Mobile Menu Toggle
-    const tg = document.getElementById('mobToggle');
-    const mobNav = document.getElementById('mobNav');
-    if (tg && mobNav) {
-        tg.addEventListener('click', () => {
-            const open = mobNav.classList.toggle('open');
-            tg.setAttribute('aria-expanded', String(open));
-        });
+    if (slider && slides.length > 1) {
+        let sx = 0;
+        slider.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+        slider.addEventListener('touchend', e => {
+            const dx = e.changedTouches[0].clientX - sx;
+            if (Math.abs(dx) > 45) {
+                showSlide(dx < 0 ? cur + 1 : cur - 1);
+                restartAuto();
+            }
+        }, { passive: true });
     }
+    restartAuto();
+
+    // 2. Mobile Grade Chart Tab Switcher
+    const mcTabs   = document.querySelectorAll('#mobileGradeChart .ax-mc-tab');
+    const mcPanels = document.querySelectorAll('#mobileGradeChart .ax-mc-panel');
+    mcTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            const targetId = tab.getAttribute('data-target');
+            mcTabs.forEach(t => { t.classList.remove('active'); t.setAttribute('aria-selected', 'false'); });
+            mcPanels.forEach(p => p.classList.remove('active'));
+            tab.classList.add('active');
+            tab.setAttribute('aria-selected', 'true');
+            const panel = document.getElementById(targetId);
+            if (panel) panel.classList.add('active');
+        });
+    });
 });
 </script>
 
-<?php include 'includes/footer1.php'; ?>
+<?php include 'includes/footer.php'; ?>
