@@ -1,5 +1,5 @@
 <?php
-/** Global header: DB connect, helpers, Auto SEO + Schema + Canonical + Centered Logo Navbar - AMSB GLOBAL */
+/** Global header: DB connect, helpers, Auto SEO + Schema + Canonical + Fixed Centered Logo Navbar - AMSB GLOBAL */
 if (session_status() === PHP_SESSION_NONE) session_start();
 include_once __DIR__ . '/../config/connect.php';
 if (is_file(__DIR__ . '/../config/site.php')) {
@@ -100,7 +100,6 @@ if (!function_exists('img')) {
         $b = basename($c);
         $root = dirname(__DIR__) . '/';
 
-        // Singular aur plural dono folders auto-detect honge (category/categories, product/products, etc.)
         $dirs = [$d];
         $pair = [
             'categories' => 'category', 'category' => 'categories',
@@ -249,12 +248,50 @@ $schema = !empty($schema) ? $schema : ($db_schema ?: ($fb_schema ?: $default_org
     <?php foreach (($extra_css ?? []) as $css): ?>
     <link rel="stylesheet" href="<?= e(asset($css)) ?>">
     <?php endforeach; ?>
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
+    <style>
+        /* Fixed Header & Mobile Menu Always Visible on Scroll */
+        body {
+            padding-top: 81px !important;
+        }
+        .site-header.apex-header {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            width: 100% !important;
+            z-index: 1050 !important;
+        }
+        .site-header.apex-header .mob-nav {
+            position: absolute !important;
+            top: 100% !important;
+            left: 0 !important;
+            right: 0 !important;
+            z-index: 1051 !important;
+        }
+        .site-header.apex-header .mob-nav.open {
+            max-height: calc(100vh - 73px) !important;
+            max-height: calc(100dvh - 73px) !important;
+        }
+        .mob-backdrop {
+            z-index: 1040 !important;
+        }
+        @media (max-width: 1024px) {
+            body {
+                padding-top: 73px !important;
+            }
+        }
+    </style>
 </head>
 
 <body>
     <a class="skip" href="#main">Skip to content</a>
 
-    <!-- Centered Logo Deep Navy Header -->
+    <!-- Fixed Centered Logo Deep Navy Header -->
     <header class="site-header apex-header" id="top">
         <div class="wrap nav-center-wrap">
 
